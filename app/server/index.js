@@ -62,12 +62,19 @@ createServer(async (request, response) => {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
     }
     const {reason} = body || {};
-    if (!reason || reason.length < 5) {
-      return send(response, 400, {error: 'Lý do hủy cần ít nhất 5 ký tự'});
+    if (typeof reason !== 'string') {
+      return send(response, 400, {error: 'Vui lòng nhập lý do hủy từ 5 đến 200 ký tự'});
+    }
+    const normalizedReason = reason.trim();
+    if (normalizedReason.length < 5) {
+      return send(response, 400, {error: 'Lý do hủy cần ít nhất 5 ký tự, không tính khoảng trắng ở đầu và cuối'});
+    }
+    if (normalizedReason.length > 200) {
+      return send(response, 400, {error: 'Lý do hủy không được vượt quá 200 ký tự'});
     }
     const result = db
       .prepare('UPDATE bookings SET cancelled_at = ?, cancel_reason = ? WHERE id = ? AND cancelled_at IS NULL')
-      .run(new Date().toISOString(), reason, id);
+      .run(new Date().toISOString(), normalizedReason, id);
     if (result.changes === 0) {
       return send(response, 404, {error: 'Không tìm thấy'});
     }

@@ -200,7 +200,11 @@ export default function MyBookings({onBookRoom}) {
                   <div className="booking-edit-form">
                     <label>
                       Lý do hủy
-                      <textarea rows="2" value={reason} onChange={(event) => setReason(event.target.value)} />
+                      <textarea
+                        rows="2"
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                      />
                     </label>
                   </div>
                 )}

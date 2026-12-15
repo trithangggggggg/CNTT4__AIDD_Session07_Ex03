@@ -11,9 +11,19 @@ Lễ tân không biết vì sao một lịch bị hủy.
 Bấm "Hủy lịch", nhập lý do, bấm "Chắc chắn hủy".
 
 ## Trường hợp biên
-Xử lý lý do không hợp lệ một cách phù hợp.
+- Lý do chỉ có khoảng trắng hoặc có dưới 5 ký tự sau khi bỏ khoảng trắng ở hai đầu: từ chối hủy.
+- Lý do có đúng 5 ký tự sau khi bỏ khoảng trắng ở hai đầu: chấp nhận.
+- Lý do có đúng 200 ký tự sau khi bỏ khoảng trắng ở hai đầu: chấp nhận.
+- Lý do có trên 200 ký tự sau khi bỏ khoảng trắng ở hai đầu: từ chối hủy.
+- Khi từ chối, lịch còn nguyên và giao diện báo rõ lý do.
+- Khi bấm "Giữ lại", lịch và dữ liệu không thay đổi.
 
 ## Tiêu chí nghiệm thu
-1. Hủy lịch hoạt động đúng.
-2. Lý do được xử lý hợp lý.
-3. Giao diện thân thiện.
+| STT | Cho trước | Khi | Thì | Kết quả thử |
+|---|---|---|---|---|
+| 1 | Lịch "Họp nhóm tuần" đang đặt | Mở hủy lịch, nhập `ABCDE` (5 ký tự), bấm "Chắc chắn hủy" | Lịch bị hủy và lý do được lưu là `ABCDE` | Đạt — web hủy lịch; `npm run show:bookings` hiển thị `cancel_reason` là `ABCDE`. |
+| 2 | Lịch "Demo cho khách" đang đặt | Nhập `ABCD` (4 ký tự) rồi bấm "Chắc chắn hủy" | Hủy bị từ chối, thấy báo lỗi tối thiểu 5 ký tự và lịch vẫn còn | Đạt — web báo lỗi tối thiểu 5 ký tự; lịch vẫn hiện. |
+| 3 | Lịch "Demo cho khách" đang đặt | Nhập 5 dấu cách rồi bấm "Chắc chắn hủy" | Hủy bị từ chối, thấy báo lỗi tối thiểu 5 ký tự và lịch vẫn còn | Đạt — web báo lỗi tối thiểu 5 ký tự; lịch vẫn hiện. |
+| 4 | Lịch "Demo cho khách" đang đặt | Nhập 201 ký tự rồi bấm "Chắc chắn hủy" | Hủy bị từ chối, thấy báo không được vượt quá 200 ký tự và lịch vẫn còn | Đạt — web báo lỗi vượt 200 ký tự; lịch vẫn hiện. |
+| 5 | Lịch "Demo cho khách" đang đặt | Nhập đúng 200 ký tự rồi bấm "Chắc chắn hủy" | Lịch bị hủy và 200 ký tự được lưu | Đạt — web hủy lịch; `npm run show:bookings` cho thấy lý do gồm 200 ký tự. |
+| 6 | Lịch "Họp nhóm tuần" đang đặt, hộp xác nhận hủy đang mở | Bấm "Giữ lại" | Hộp xác nhận đóng; lịch vẫn còn và không có lý do hủy trong dữ liệu | Đạt — hộp xác nhận đóng, lịch vẫn hiện; `npm run show:bookings` cho thấy lịch chưa bị hủy và lý do vẫn `null`. |
